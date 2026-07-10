@@ -1,3 +1,4 @@
+/// <reference path="./server.d.ts" />
 import handler from "../dist/server/server.js";
 
 export const config = { runtime: "nodejs" };
