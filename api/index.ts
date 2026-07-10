@@ -57,9 +57,25 @@ async function sendNodeResponse(response: Response, nodeResponse: ServerResponse
   nodeResponse.statusCode = response.status;
   nodeResponse.statusMessage = response.statusText;
 
+  const headersWithOptionalGetSetCookie = response.headers as Headers & {
+    getSetCookie?: () => string[];
+  };
+
   response.headers.forEach((value, key) => {
-    nodeResponse.setHeader(key, key === "set-cookie" ? response.headers.getSetCookie() : value);
+    if (key !== "set-cookie") {
+      nodeResponse.setHeader(key, value);
+    }
   });
+
+  const setCookieValues = headersWithOptionalGetSetCookie.getSetCookie?.();
+  if (setCookieValues && setCookieValues.length > 0) {
+    nodeResponse.setHeader("set-cookie", setCookieValues);
+  } else {
+    const setCookieHeader = response.headers.get("set-cookie");
+    if (setCookieHeader) {
+      nodeResponse.setHeader("set-cookie", setCookieHeader);
+    }
+  }
 
   if (!response.body) {
     nodeResponse.end();
